@@ -129,7 +129,7 @@ export default class DynamicPanelExtension extends Extension {
         // 二次清理確保附加的內容被清除
 
         // -- 清除動畫計時器
-        GLib.Source.remove(this._delayedTimeoutId);
+        if (this._delayedTimeoutId) GLib.Source.remove(this._delayedTimeoutId);
 
         // -- 清除基本變量
         this._actorSignalIds = null;
@@ -148,7 +148,7 @@ export default class DynamicPanelExtension extends Extension {
 
     // 窗口被移除事件
     _onWindowActorRemoved(container, metaWindowActor) {
-        for (const signalId of this._windowSignalIds.get(metaWindowActor)) {
+        for (const signalId of this._windowSignalIds.get(metaWindowActor) ?? []) {
             metaWindowActor.disconnect(signalId);
         }
         this._windowSignalIds.delete(metaWindowActor);
@@ -157,7 +157,7 @@ export default class DynamicPanelExtension extends Extension {
 
     // 切換worksapce時延遲判定
     _updatePanelStyleDelayed() {
-        GLib.Source.remove(this._delayedTimeoutId);
+        if (this._delayedTimeoutId) GLib.Source.remove(this._delayedTimeoutId);
         this._delayedTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
             this._updatePanelStyle();
             this._delayedTimeoutId = null;
